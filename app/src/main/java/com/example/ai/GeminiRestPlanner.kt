@@ -10,6 +10,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
+import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 
@@ -176,6 +177,14 @@ object GeminiRestPlanner {
                     ?: RETRY_DELAYS_MS[attempt]
                 Log.w(TAG, "Gemini REST ${e.status}, retry ${attempt + 1}/${RETRY_DELAYS_MS.size} after ${waitMs}ms")
                 delay(waitMs)
+            } catch (e: IOException) {
+                // DNS / connection failure (e.g. "Unable to resolve host") — retry briefly,
+                // then say it plainly in Persian instead of showing the raw English error.
+                if (attempt == RETRY_DELAYS_MS.size) {
+                    throw IllegalStateException("گوشی به سرور Google وصل نمی‌شود (DNS/اینترنت). VPN یا Wi‑Fi را بررسی کنید و دوباره تلاش کنید.")
+                }
+                Log.w(TAG, "Gemini REST network error, retry ${attempt + 1}/${RETRY_DELAYS_MS.size}", e)
+                delay(RETRY_DELAYS_MS[attempt])
             }
         }
         throw lastError ?: IllegalStateException("خطای Gemini REST.")
