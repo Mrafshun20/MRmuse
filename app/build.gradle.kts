@@ -7,6 +7,25 @@ plugins {
   alias(libs.plugins.google.services)
 }
 
+// GEMINI_API_KEY for BuildConfig: environment variable first, then the
+// .env file, then a Gradle property of the same name; "" when unset so
+// CI builds without a key. The Secrets Gradle Plugin was removed: it
+// generated invalid Java for an empty key value.
+val geminiApiKey: String = run {
+  val fromEnv = System.getenv("GEMINI_API_KEY")
+  if (!fromEnv.isNullOrBlank()) return@run fromEnv.trim().replace("\"", "")
+  val envFile = rootProject.file(".env")
+  if (envFile.exists()) {
+    val props = java.util.Properties()
+    envFile.inputStream().use { stream -> props.load(stream) }
+    val fromFile = props.getProperty("GEMINI_API_KEY")
+    if (!fromFile.isNullOrBlank()) return@run fromFile.trim().replace("\"", "")
+  }
+  val fromProp = project.findProperty("GEMINI_API_KEY")?.toString()
+  if (!fromProp.isNullOrBlank()) return@run fromProp.trim().replace("\"", "")
+  ""
+}
+
 android {
   namespace = "com.example"
   compileSdk { version = release(36) { minorApiLevel = 1 } }
@@ -20,14 +39,7 @@ android {
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-    val envFile = rootProject.file(".env")
-    val envProps = java.util.Properties()
-    if (envFile.exists()) envFile.inputStream().use { envProps.load(it) }
-    val geminiKey = System.getenv("GEMINI_API_KEY")
-      ?: envProps.getProperty("GEMINI_API_KEY")
-      ?: project.findProperty("GEMINI_API_KEY")?.toString()
-      ?: ""
-    buildConfigField("String", "GEMINI_API_KEY", "\"${geminiKey.replace("\"", "").trim()}\"")
+    buildConfigField("String", "GEMINI_API_KEY", "\"$geminiApiKey\"")
   }
 
   // Do not remove or modify these signingConfigs. They are necessary for building, installing,
@@ -77,15 +89,6 @@ android {
     includeInBundle = true
   }
 }
-
-
-// GEMINI_API_KEY is exposed as BuildConfig.GEMINI_API_KEY via the
-// buildConfigField in defaultConfig above. It is read from the
-// GEMINI_API_KEY environment variable, the .env file, or a Gradle
-// property of the same name, and defaults to "" (no key) so CI builds
-// without a key. The Secrets Gradle Plugin was removed: it generated
-// invalid Java for an empty key value.
-
 googleServices { missingGoogleServicesStrategy = MissingGoogleServicesStrategy.WARN }
 
 // Some unused dependencies are commented out below instead of being removed.
