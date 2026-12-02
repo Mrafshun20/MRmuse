@@ -73,9 +73,13 @@
     <string name="action_close">بستن</string>
     <string name="action_copy_result">کپی نتیجه</string>
 
-    <!-- Gemini API Key (in-app settings, no developer setup) -->
+    <!-- AI Provider + API Key (in-app settings, no developer setup) -->
     <string name="api_key_title">کلید هوش مصنوعی</string>
-    <string name="api_key_explain">برای اینکه Muse بتواند در وب کار کند، یک کلید رایگان لازم است. آن را یک بار وارد کنید؛ کلید فقط روی همین گوشی ذخیره می‌شود و به جایی فرستاده نمی‌شود.</string>
+    <string name="api_key_explain">یکی از سرویس‌های رایگان زیر را انتخاب کنید و کلیدش را یک بار وارد کنید؛ کلید فقط روی همین گوشی ذخیره می‌شود و به جایی فرستاده نمی‌شود. اگر یک سرویس خراب شد، سرویس دیگری را امتحان کنید.</string>
+    <string name="api_key_provider_label">سرویس هوش مصنوعی</string>
+    <string name="provider_gemini_desc">گوگل — کلید رایگان از AI Studio. گاهی شلوغ می‌شود و خطا می‌دهد؛ آن وقت سرویس دیگری را امتحان کنید.</string>
+    <string name="provider_groq_desc">Groq — رایگان و سریع، بدون نیاز به کارت بانکی. مدل qwen3.8-27b تصویر صفحه را هم می‌بیند.</string>
+    <string name="provider_openrouter_desc">OpenRouter — مدل‌های رایگان که هر چند وقت عوض می‌شوند؛ بدون نیاز به کارت بانکی. تصویر صفحه فرستاده نمی‌شود.</string>
     <string name="api_key_get_free">دریافت کلید رایگان</string>
     <string name="api_key_field_label">کلید هوش مصنوعی</string>
     <string name="api_key_saved_label">کلید ذخیره شده است</string>

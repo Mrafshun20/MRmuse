@@ -13,6 +13,7 @@ import com.example.agent.MuseBrowserEngine
 import com.example.agent.PendingLoginApproval
 import com.example.agent.StepStatus
 import com.example.agent.VaultDomainHint
+import com.example.ai.AiProvider
 import com.example.ai.MissingApiKeyException
 import com.example.ai.MuseAiPlanner
 import com.example.data.ApiKeyStore
@@ -29,6 +30,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -69,14 +71,22 @@ class MuseViewModel(application: Application) : AndroidViewModel(application) {
     private val repository = MuseRepository(database.museDao())
     private val apiKeyStore = ApiKeyStore(application)
     private val planner = MuseAiPlanner(
-        apiKeyProvider = {
-            apiKeyStore.currentApiKey().ifBlank { BuildConfig.GEMINI_API_KEY }
+        credentialsProvider = {
+            val provider = apiKeyStore.currentProvider()
+            val key = apiKeyStore.currentKeyFor(provider)
+                .ifBlank { if (provider == AiProvider.GEMINI) BuildConfig.GEMINI_API_KEY else "" }
+            provider to key
         }
     )
     val browserEngine = MuseBrowserEngine()
 
-    /** The key the user entered in the app ("" when none yet). */
-    val savedApiKey: StateFlow<String> = apiKeyStore.apiKey
+    /** The AI provider the user picked (Gemini by default). */
+    val selectedProvider: StateFlow<AiProvider> = apiKeyStore.selectedProvider
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AiProvider.GEMINI)
+
+    /** The key saved for the currently selected provider ("" when none yet). */
+    val savedApiKey: StateFlow<String> = selectedProvider
+        .flatMapLatest { apiKeyStore.keyFlow(it) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), "")
 
     val credentials: StateFlow<List<SiteCredentialEntity>> = repository.credentials
@@ -153,7 +163,7 @@ class MuseViewModel(application: Application) : AndroidViewModel(application) {
         val resumeGoal = _uiState.value.activeGoal
         val wasNeeded = _uiState.value.needsApiKey
         viewModelScope.launch {
-            apiKeyStore.saveApiKey(trimmed)
+            apiKeyStore.saveKeyFor(apiKeyStore.currentProvider(), trimmed)
             _uiState.update {
                 it.copy(
                     needsApiKey = false,
@@ -170,12 +180,28 @@ class MuseViewModel(application: Application) : AndroidViewModel(application) {
 
     fun clearApiKey() {
         viewModelScope.launch {
-            apiKeyStore.clearApiKey()
+            apiKeyStore.clearKeyFor(apiKeyStore.currentProvider())
             _uiState.update {
                 it.copy(
                     snackbarMessage = getApplication<Application>()
                         .getString(R.string.api_key_cleared_snackbar)
                 )
+            }
+        }
+    }
+
+    fun selectProvider(provider: AiProvider) {
+        val resumeGoal = _uiState.value.activeGoal
+        val wasNeeded = _uiState.value.needsApiKey
+        viewModelScope.launch {
+            apiKeyStore.saveProvider(provider)
+            // The mission was waiting for a key and the newly picked
+            // provider already has one saved — run it now.
+            if (wasNeeded && resumeGoal.isNotBlank() &&
+                apiKeyStore.currentKeyFor(provider).isNotBlank()
+            ) {
+                _uiState.update { it.copy(needsApiKey = false) }
+                startAgentMission(goal = resumeGoal)
             }
         }
     }

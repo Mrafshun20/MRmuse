@@ -32,11 +32,13 @@ class MissingApiKeyException :
  *
  * Backend order: Firebase AI Logic first when the app is configured for it.
  * When that is unavailable (or its call fails), planning falls back to the
- * Gemini REST API via [GeminiRestPlanner] using the key the user entered
- * inside the app (or the build-time key when one is baked in).
+ * REST API of the provider the user picked (Gemini by default, or a free
+ * alternative such as Groq or OpenRouter) using the key the user entered
+ * inside the app for that provider.
  */
 class MuseAiPlanner(
-    private val apiKeyProvider: suspend () -> String = { BuildConfig.GEMINI_API_KEY }
+    private val credentialsProvider: suspend () -> Pair<AiProvider, String> =
+        { AiProvider.GEMINI to BuildConfig.GEMINI_API_KEY }
 ) {
 
     companion object {
@@ -132,17 +134,28 @@ class MuseAiPlanner(
             throw e
         } catch (firebaseError: Exception) {
             Log.w(TAG, "Firebase AI planning failed, trying REST fallback", firebaseError)
-            val apiKey = apiKeyProvider().trim()
-            if (apiKey.isBlank()) {
+            val (provider, apiKey) = credentialsProvider()
+            val key = apiKey.trim()
+            if (key.isBlank()) {
                 throw MissingApiKeyException()
             }
             try {
-                val rawJson = GeminiRestPlanner.generateActionJson(promptText, screenshot, apiKey)
+                val rawJson = when (val config = provider.openAiConfig) {
+                    null -> GeminiRestPlanner.generateActionJson(promptText, screenshot, key)
+                    else -> OpenAiCompatiblePlanner.generateActionJson(
+                        config = config,
+                        prompt = promptText,
+                        // Text-only models get no screenshot; the prompt
+                        // already carries the page accessibility snapshot.
+                        screenshot = if (config.supportsVision) screenshot else null,
+                        apiKey = key
+                    )
+                }
                 parsePlannedAction(rawJson)
             } catch (restError: CancellationException) {
                 throw restError
             } catch (restError: Exception) {
-                Log.e(TAG, "Gemini REST fallback also failed", restError)
+                Log.e(TAG, "REST fallback also failed", restError)
                 throw IllegalStateException(
                     restError.localizedMessage ?: "خطا در ارتباط با موتور هوش مصنوعی Muse."
                 )

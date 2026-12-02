@@ -90,6 +90,7 @@ private fun MuseRootApp(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val credentials by viewModel.credentials.collectAsStateWithLifecycle()
     val savedApiKey by viewModel.savedApiKey.collectAsStateWithLifecycle()
+    val selectedProvider by viewModel.selectedProvider.collectAsStateWithLifecycle()
     val missions by viewModel.missions.collectAsStateWithLifecycle()
     val runHistory by viewModel.runHistory.collectAsStateWithLifecycle()
 
@@ -226,8 +227,10 @@ private fun MuseRootApp(
                         onDismissSummary = viewModel::dismissFinalSummary,
                         onDismissError = viewModel::dismissError,
                         savedApiKey = savedApiKey,
+                        selectedProvider = selectedProvider,
                         onSaveApiKey = viewModel::saveApiKey,
                         onClearApiKey = viewModel::clearApiKey,
+                        onSelectProvider = viewModel::selectProvider,
                         onDismissApiKeySetup = viewModel::dismissApiKeySetup,
                         modifier = Modifier
                             .fillMaxSize()
@@ -253,12 +256,14 @@ private fun MuseRootApp(
                         VaultScreen(
                             credentials = credentials,
                             savedApiKey = savedApiKey,
+                            selectedProvider = selectedProvider,
                             onAddCredential = viewModel::saveCredential,
                             onDeleteCredential = viewModel::deleteCredential,
                             onOpenLoginUrl = viewModel::openUrlInBrowserForManualLogin,
                             onClearBrowserCookies = viewModel::clearBrowserCookies,
                             onSaveApiKey = viewModel::saveApiKey,
                             onClearApiKey = viewModel::clearApiKey,
+                            onSelectProvider = viewModel::selectProvider,
                             modifier = Modifier
                                 .fillMaxSize()
                                 .zIndex(3f)

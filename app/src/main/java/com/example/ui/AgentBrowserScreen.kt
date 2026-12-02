@@ -97,6 +97,7 @@ import com.example.agent.AgentStepLog
 import com.example.agent.MuseBrowserEngine
 import com.example.agent.PendingLoginApproval
 import com.example.agent.StepStatus
+import com.example.ai.AiProvider
 import com.example.ui.theme.JetBrainsMonoFontFamily
 import com.example.ui.theme.MuseAmber
 import com.example.ui.theme.MuseAmberContainer
@@ -136,8 +137,10 @@ fun AgentBrowserScreen(
     onDismissSummary: () -> Unit,
     onDismissError: () -> Unit,
     savedApiKey: String,
+    selectedProvider: AiProvider,
     onSaveApiKey: (String) -> Unit,
     onClearApiKey: () -> Unit,
+    onSelectProvider: (AiProvider) -> Unit,
     onDismissApiKeySetup: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -300,9 +303,11 @@ fun AgentBrowserScreen(
                 // No AI key yet — offer the in-app key entry right here.
                 AnimatedVisibility(visible = uiState.needsApiKey) {
                     ApiKeySettingsCard(
+                        selectedProvider = selectedProvider,
                         savedKey = savedApiKey,
                         onSaveKey = onSaveApiKey,
                         onClearKey = onClearApiKey,
+                        onSelectProvider = onSelectProvider,
                         onDismiss = onDismissApiKeySetup
                     )
                 }

@@ -5,12 +5,10 @@ import android.util.Base64
 import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.TimeoutCancellationException
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
-import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 
@@ -151,44 +149,19 @@ object GeminiRestPlanner {
         return Base64.encodeToString(stream.toByteArray(), Base64.NO_WRAP)
     }
 
-    /** HTTP statuses worth retrying (overload / rate limit / gateway). */
-    private val RETRYABLE_STATUSES = setOf(429, 500, 502, 503, 504)
-    private val RETRY_DELAYS_MS = longArrayOf(2_000L, 5_000L, 10_000L)
-
-    /** Carries the HTTP status so the retry wrapper can tell transient errors apart. */
-    private class HttpError(val status: Int, message: String, val retryAfterSeconds: Long? = null) :
-        IllegalStateException(message)
-
     /**
      * Posts to :generateContent, automatically retrying transient failures
      * (503 overload, 429 rate limit, 5xx gateway) with backoff — a single
      * "high demand" spike must not kill the mission. Non-retryable errors
-     * (400/401/403/404) are thrown immediately.
+     * (400/401/403/404) are thrown immediately. See [RestHttp.withRetry].
      */
-    private suspend fun postGenerateContent(requestJson: String, apiKey: String): String {
-        var lastError: HttpError? = null
-        for (attempt in 0..RETRY_DELAYS_MS.size) {
-            try {
-                return postOnce(requestJson, apiKey)
-            } catch (e: HttpError) {
-                if (e.status !in RETRYABLE_STATUSES || attempt == RETRY_DELAYS_MS.size) throw e
-                lastError = e
-                val waitMs = e.retryAfterSeconds?.let { minOf(it * 1_000L, 10_000L) }
-                    ?: RETRY_DELAYS_MS[attempt]
-                Log.w(TAG, "Gemini REST ${e.status}, retry ${attempt + 1}/${RETRY_DELAYS_MS.size} after ${waitMs}ms")
-                delay(waitMs)
-            } catch (e: IOException) {
-                // DNS / connection failure (e.g. "Unable to resolve host") — retry briefly,
-                // then say it plainly in Persian instead of showing the raw English error.
-                if (attempt == RETRY_DELAYS_MS.size) {
-                    throw IllegalStateException("گوشی به سرور Google وصل نمی‌شود (DNS/اینترنت). VPN یا Wi‑Fi را بررسی کنید و دوباره تلاش کنید.")
-                }
-                Log.w(TAG, "Gemini REST network error, retry ${attempt + 1}/${RETRY_DELAYS_MS.size}", e)
-                delay(RETRY_DELAYS_MS[attempt])
-            }
+    private suspend fun postGenerateContent(requestJson: String, apiKey: String): String =
+        RestHttp.withRetry(
+            tag = TAG,
+            networkErrorMessage = "گوشی به سرور Google وصل نمی‌شود (DNS/اینترنت). VPN یا Wi‑Fi را بررسی کنید و دوباره تلاش کنید."
+        ) {
+            postOnce(requestJson, apiKey)
         }
-        throw lastError ?: IllegalStateException("خطای Gemini REST.")
-    }
 
     private suspend fun postOnce(requestJson: String, apiKey: String): String =
         withContext(Dispatchers.IO) {
@@ -204,14 +177,7 @@ object GeminiRestPlanner {
                 connection.outputStream.use { out ->
                     out.write(requestJson.toByteArray(Charsets.UTF_8))
                 }
-                val status = connection.responseCode
-                val stream = if (status in 200..299) connection.inputStream else connection.errorStream
-                val body = stream?.bufferedReader(Charsets.UTF_8)?.readText().orEmpty()
-                if (status !in 200..299) {
-                    val retryAfter = connection.getHeaderField("Retry-After")?.toLongOrNull()
-                    throw HttpError(status, friendlyErrorMessage(status, body), retryAfter)
-                }
-                body
+                RestHttp.readResponse(connection, ::friendlyErrorMessage)
             } finally {
                 connection.disconnect()
             }

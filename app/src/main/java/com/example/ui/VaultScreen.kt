@@ -56,6 +56,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
+import com.example.ai.AiProvider
 import com.example.data.local.SiteCredentialEntity
 import com.example.ui.theme.JetBrainsMonoFontFamily
 import com.example.ui.theme.MuseCoral
@@ -71,12 +72,14 @@ import com.example.ui.theme.SpaceGroteskFontFamily
 fun VaultScreen(
     credentials: List<SiteCredentialEntity>,
     savedApiKey: String,
+    selectedProvider: AiProvider,
     onAddCredential: (siteName: String, domain: String, loginUrl: String, username: String, password: String) -> Unit,
     onDeleteCredential: (Long) -> Unit,
     onOpenLoginUrl: (String) -> Unit,
     onClearBrowserCookies: () -> Unit,
     onSaveApiKey: (String) -> Unit,
     onClearApiKey: () -> Unit,
+    onSelectProvider: (AiProvider) -> Unit,
     modifier: Modifier = Modifier
 ) {
     var showAddDialog by remember { mutableStateOf(false) }
@@ -102,9 +105,11 @@ fun VaultScreen(
             // AI key settings — entered once in the app, stored only on this device.
             item {
                 ApiKeySettingsCard(
+                    selectedProvider = selectedProvider,
                     savedKey = savedApiKey,
                     onSaveKey = onSaveApiKey,
-                    onClearKey = onClearApiKey
+                    onClearKey = onClearApiKey,
+                    onSelectProvider = onSelectProvider
                 )
             }
 
