@@ -73,6 +73,18 @@
     <string name="action_close">بستن</string>
     <string name="action_copy_result">کپی نتیجه</string>
 
+    <!-- Gemini API Key (in-app settings, no developer setup) -->
+    <string name="api_key_title">کلید هوش مصنوعی</string>
+    <string name="api_key_explain">برای اینکه Muse بتواند در وب کار کند، یک کلید رایگان لازم است. آن را یک بار وارد کنید؛ کلید فقط روی همین گوشی ذخیره می‌شود و به جایی فرستاده نمی‌شود.</string>
+    <string name="api_key_get_free">دریافت کلید رایگان</string>
+    <string name="api_key_field_label">کلید هوش مصنوعی</string>
+    <string name="api_key_saved_label">کلید ذخیره شده است</string>
+    <string name="api_key_change_hint">برای تعویض کلید، کلید تازه را وارد و ذخیره کنید.</string>
+    <string name="api_key_save">ذخیره کلید</string>
+    <string name="api_key_clear">حذف کلید</string>
+    <string name="api_key_saved_snackbar">کلید هوش مصنوعی ذخیره شد</string>
+    <string name="api_key_cleared_snackbar">کلید هوش مصنوعی حذف شد</string>
+
     <!-- Content Descriptions -->
     <string name="cd_muse_hero">تصویر استودیوی هوشمند Muse</string>
     <string name="cd_security_shield">سپر رمزنگاری محلی</string>

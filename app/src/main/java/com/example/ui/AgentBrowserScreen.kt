@@ -135,6 +135,10 @@ fun AgentBrowserScreen(
     onToggleTimeline: () -> Unit,
     onDismissSummary: () -> Unit,
     onDismissError: () -> Unit,
+    savedApiKey: String,
+    onSaveApiKey: (String) -> Unit,
+    onClearApiKey: () -> Unit,
+    onDismissApiKeySetup: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -290,6 +294,16 @@ fun AgentBrowserScreen(
                     ErrorStatusCard(
                         message = uiState.errorMessage.orEmpty(),
                         onDismiss = onDismissError
+                    )
+                }
+
+                // No AI key yet — offer the in-app key entry right here.
+                AnimatedVisibility(visible = uiState.needsApiKey) {
+                    ApiKeySettingsCard(
+                        savedKey = savedApiKey,
+                        onSaveKey = onSaveApiKey,
+                        onClearKey = onClearApiKey,
+                        onDismiss = onDismissApiKeySetup
                     )
                 }
             }

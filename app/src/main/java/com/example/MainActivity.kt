@@ -89,6 +89,7 @@ private fun MuseRootApp(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val credentials by viewModel.credentials.collectAsStateWithLifecycle()
+    val savedApiKey by viewModel.savedApiKey.collectAsStateWithLifecycle()
     val missions by viewModel.missions.collectAsStateWithLifecycle()
     val runHistory by viewModel.runHistory.collectAsStateWithLifecycle()
 
@@ -224,6 +225,10 @@ private fun MuseRootApp(
                         onToggleTimeline = viewModel::toggleTimelineExpanded,
                         onDismissSummary = viewModel::dismissFinalSummary,
                         onDismissError = viewModel::dismissError,
+                        savedApiKey = savedApiKey,
+                        onSaveApiKey = viewModel::saveApiKey,
+                        onClearApiKey = viewModel::clearApiKey,
+                        onDismissApiKeySetup = viewModel::dismissApiKeySetup,
                         modifier = Modifier
                             .fillMaxSize()
                             .zIndex(if (uiState.selectedTab == MuseTab.AGENT) 2f else 0f)
@@ -247,10 +252,13 @@ private fun MuseRootApp(
                     if (uiState.selectedTab == MuseTab.VAULT) {
                         VaultScreen(
                             credentials = credentials,
+                            savedApiKey = savedApiKey,
                             onAddCredential = viewModel::saveCredential,
                             onDeleteCredential = viewModel::deleteCredential,
                             onOpenLoginUrl = viewModel::openUrlInBrowserForManualLogin,
                             onClearBrowserCookies = viewModel::clearBrowserCookies,
+                            onSaveApiKey = viewModel::saveApiKey,
+                            onClearApiKey = viewModel::clearApiKey,
                             modifier = Modifier
                                 .fillMaxSize()
                                 .zIndex(3f)

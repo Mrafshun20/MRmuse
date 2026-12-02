@@ -19,15 +19,25 @@ import kotlinx.coroutines.withTimeout
 import org.json.JSONObject
 
 /**
- * Gemini 3.8 Flash multimodal autonomous web-agent planner powered by Firebase AI Logic.
+ * Thrown when no AI key is available anywhere, so the UI can offer the
+ * in-app key entry instead of showing an error. The key comes from the
+ * in-app settings (DataStore) first, then the build-time default.
+ */
+class MissingApiKeyException :
+    IllegalStateException("کلید هوش مصنوعی وارد نشده است.")
+
+/**
+ * Gemini 3.8 Flash multimodal autonomous web-agent planner.
  * Reads live DOM maps + optional WebView screenshots and returns strictly typed JSON actions.
  *
- * Backend fallback: Firebase AI Logic needs a `google-services.json` from a
- * Firebase project. When Firebase is not configured (or its call fails) and a
- * `GEMINI_API_KEY` is set in `.env`, planning falls back to the Gemini REST
- * API via [GeminiRestPlanner] so the agent keeps working.
+ * Backend order: Firebase AI Logic first when the app is configured for it.
+ * When that is unavailable (or its call fails), planning falls back to the
+ * Gemini REST API via [GeminiRestPlanner] using the key the user entered
+ * inside the app (or the build-time key when one is baked in).
  */
-class MuseAiPlanner {
+class MuseAiPlanner(
+    private val apiKeyProvider: suspend () -> String = { BuildConfig.GEMINI_API_KEY }
+) {
 
     companion object {
         private const val TAG = "MuseAiPlanner"
@@ -119,13 +129,9 @@ class MuseAiPlanner {
             throw e
         } catch (firebaseError: Exception) {
             Log.w(TAG, "Firebase AI planning failed, trying REST fallback", firebaseError)
-            val apiKey = BuildConfig.GEMINI_API_KEY.trim()
+            val apiKey = apiKeyProvider().trim()
             if (apiKey.isBlank()) {
-                throw IllegalStateException(
-                    "هوش مصنوعی در دسترس نیست: Firebase پیکربندی نشده و کلید GEMINI_API_KEY هم تنظیم نشده است. " +
-                        "فایل google-services.json را اضافه کنید یا در فایل .env مقدار GEMINI_API_KEY را بگذارید. " +
-                        "خطای اصلی: ${firebaseError.localizedMessage ?: "نامشخص"}"
-                )
+                throw MissingApiKeyException()
             }
             try {
                 val rawJson = GeminiRestPlanner.generateActionJson(promptText, screenshot, apiKey)

@@ -70,10 +70,13 @@ import com.example.ui.theme.SpaceGroteskFontFamily
 @Composable
 fun VaultScreen(
     credentials: List<SiteCredentialEntity>,
+    savedApiKey: String,
     onAddCredential: (siteName: String, domain: String, loginUrl: String, username: String, password: String) -> Unit,
     onDeleteCredential: (Long) -> Unit,
     onOpenLoginUrl: (String) -> Unit,
     onClearBrowserCookies: () -> Unit,
+    onSaveApiKey: (String) -> Unit,
+    onClearApiKey: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     var showAddDialog by remember { mutableStateOf(false) }
@@ -93,6 +96,15 @@ fun VaultScreen(
                     text = stringResource(R.string.vault_title),
                     style = MaterialTheme.typography.headlineMedium,
                     color = MaterialTheme.colorScheme.onBackground
+                )
+            }
+
+            // AI key settings — entered once in the app, stored only on this device.
+            item {
+                ApiKeySettingsCard(
+                    savedKey = savedApiKey,
+                    onSaveKey = onSaveApiKey,
+                    onClearKey = onClearApiKey
                 )
             }
 

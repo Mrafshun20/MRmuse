@@ -178,7 +178,7 @@ object GeminiRestPlanner {
             JSONObject(body).optJSONObject("error")?.optString("message")
         }.getOrNull().orEmpty()
         return when (status) {
-            400 -> "کلید GEMINI_API_KEY نامعتبر است یا درخواست رد شد. ${serverMessage}".trim()
+            400 -> "کلید هوش مصنوعی نامعتبر است یا درخواست رد شد. ${serverMessage}".trim()
             401, 403 -> "دسترسی به Gemini با این کلید رد شد (کد $status). کلید API را بررسی کنید."
             404 -> "مدل $MODEL_NAME در دسترس نیست (کد 404)."
             429 -> "سهمیه رایگان Gemini تمام شد یا درخواست‌ها زیاد است (کد 429). کمی بعد دوباره تلاش کنید."

@@ -4,6 +4,8 @@ import android.app.Application
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.BuildConfig
+import com.example.R
 import com.example.agent.AgentActionType
 import com.example.agent.AgentPhase
 import com.example.agent.AgentStepLog
@@ -11,7 +13,9 @@ import com.example.agent.MuseBrowserEngine
 import com.example.agent.PendingLoginApproval
 import com.example.agent.StepStatus
 import com.example.agent.VaultDomainHint
+import com.example.ai.MissingApiKeyException
 import com.example.ai.MuseAiPlanner
+import com.example.data.ApiKeyStore
 import com.example.data.MuseRepository
 import com.example.data.local.MuseDatabase
 import com.example.data.local.RunHistoryEntity
@@ -48,6 +52,7 @@ data class MuseUiState(
     val takeoverReason: String? = null,
     val finalSummary: String? = null,
     val errorMessage: String? = null,
+    val needsApiKey: Boolean = false,
     val showDomBadges: Boolean = true,
     val isTimelineExpanded: Boolean = false,
     val snackbarMessage: String? = null
@@ -62,8 +67,17 @@ class MuseViewModel(application: Application) : AndroidViewModel(application) {
 
     private val database = MuseDatabase.getInstance(application)
     private val repository = MuseRepository(database.museDao())
-    private val planner = MuseAiPlanner()
+    private val apiKeyStore = ApiKeyStore(application)
+    private val planner = MuseAiPlanner(
+        apiKeyProvider = {
+            apiKeyStore.currentApiKey().ifBlank { BuildConfig.GEMINI_API_KEY }
+        }
+    )
     val browserEngine = MuseBrowserEngine()
+
+    /** The key the user entered in the app ("" when none yet). */
+    val savedApiKey: StateFlow<String> = apiKeyStore.apiKey
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), "")
 
     val credentials: StateFlow<List<SiteCredentialEntity>> = repository.credentials
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
@@ -127,6 +141,43 @@ class MuseViewModel(application: Application) : AndroidViewModel(application) {
 
     fun clearSnackbar() {
         _uiState.update { it.copy(snackbarMessage = null) }
+    }
+
+    fun dismissApiKeySetup() {
+        _uiState.update { it.copy(needsApiKey = false) }
+    }
+
+    fun saveApiKey(key: String) {
+        val trimmed = key.trim()
+        if (trimmed.isBlank()) return
+        val resumeGoal = _uiState.value.activeGoal
+        val wasNeeded = _uiState.value.needsApiKey
+        viewModelScope.launch {
+            apiKeyStore.saveApiKey(trimmed)
+            _uiState.update {
+                it.copy(
+                    needsApiKey = false,
+                    snackbarMessage = getApplication<Application>()
+                        .getString(R.string.api_key_saved_snackbar)
+                )
+            }
+            // The mission stopped only because no key was set — run it now.
+            if (wasNeeded && resumeGoal.isNotBlank()) {
+                startAgentMission(goal = resumeGoal)
+            }
+        }
+    }
+
+    fun clearApiKey() {
+        viewModelScope.launch {
+            apiKeyStore.clearApiKey()
+            _uiState.update {
+                it.copy(
+                    snackbarMessage = getApplication<Application>()
+                        .getString(R.string.api_key_cleared_snackbar)
+                )
+            }
+        }
     }
 
     fun navigateToUrl(rawInput: String) {
@@ -588,6 +639,18 @@ class MuseViewModel(application: Application) : AndroidViewModel(application) {
             )
         } catch (e: CancellationException) {
             throw e
+        } catch (e: MissingApiKeyException) {
+            Log.w(TAG, "Mission stopped: no AI key configured", e)
+            browserEngine.clearVisualMarkers()
+            _uiState.update {
+                it.copy(
+                    phase = AgentPhase.IDLE,
+                    needsApiKey = true,
+                    errorMessage = null,
+                    pendingLoginApproval = null,
+                    takeoverReason = null
+                )
+            }
         } catch (e: Exception) {
             Log.e(TAG, "Autonomous agent loop failed", e)
             browserEngine.clearVisualMarkers()
