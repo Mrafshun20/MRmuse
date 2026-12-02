@@ -1,0 +1,81 @@
+<resources>
+    <string name="app_name">Muse</string>
+
+    <!-- Navigation -->
+    <string name="nav_agent">ایجنت زنده</string>
+    <string name="nav_missions">مأموریت‌ها</string>
+    <string name="nav_vault">خزانه ورود</string>
+
+    <!-- Agent Browser Screen -->
+    <string name="url_bar_placeholder">آدرس سایت یا جستجو (مثلاً github.com)</string>
+    <string name="command_input_placeholder">به Muse بگو چه کاری در وب انجام دهد...</string>
+    <string name="action_run_agent">اجرای مأموریت</string>
+    <string name="action_stop_agent">توقف</string>
+    <string name="action_resume_agent">ادامه بده</string>
+    <string name="action_takeover">کنترل دستی</string>
+    <string name="action_return_to_muse">تحویل به Muse</string>
+    <string name="action_desktop_mode">نمای دسکتاپ</string>
+    <string name="action_mobile_mode">نمای موبایل</string>
+    <string name="action_back">صفحه قبل</string>
+    <string name="action_reload">بارگذاری مجدد</string>
+    <string name="action_clear_markers">پاک‌سازی نشانگرها</string>
+    <string name="action_toggle_timeline">گزارش لحظه‌ای گام‌ها</string>
+
+    <!-- Status Badges -->
+    <string name="status_idle">آماده فرمان</string>
+    <string name="status_observing">در حال اسکن صفحه...</string>
+    <string name="status_thinking">Muse در حال برنامه‌ریزی...</string>
+    <string name="status_acting">در حال اجرای مانور...</string>
+    <string name="status_waiting_approval">نیاز به تأیید شما</string>
+    <string name="status_takeover">کنترل دست شماست</string>
+    <string name="status_completed">مأموریت انجام شد</string>
+    <string name="status_error">خطا در اجرا</string>
+
+    <!-- Approval & Takeover -->
+    <string name="approval_login_title">تأیید ورود امن به سایت</string>
+    <string name="approval_login_subtitle">Muse می‌خواهد با حساب رمزنگاری‌شده شما وارد شود (رمز هرگز به سرور AI ارسال نمی‌شود)</string>
+    <string name="approval_allow_once">اجازه ورود بده</string>
+    <string name="approval_deny">رد کن</string>
+    <string name="takeover_banner_title">مداخله دستی لازم است</string>
+    <string name="takeover_banner_hint">کپچا، کد تأیید پیامکی یا ورود دستی را انجام دهید و سپس «ادامه بده» را بزنید.</string>
+
+    <!-- Missions Screen -->
+    <string name="missions_hero_title">استودیوی مانور وب Muse</string>
+    <string name="missions_hero_subtitle">فرمان بده تا Muse وبسایت‌ها را باز کند، با تأیید تو لاگین کند، فرم پر کند و کار را تمام کند.</string>
+    <string name="missions_saved_section">مأموریت‌های آماده و ذخیره‌شده</string>
+    <string name="missions_history_section">تاریخچه اجراها</string>
+    <string name="missions_add_new">ساخت مأموریت جدید</string>
+    <string name="missions_run_now">اجرا در مرورگر</string>
+    <string name="missions_empty_history">هنوز مأموریتی اجرا نشده است. یک فرمان به Muse بده تا شروع کند.</string>
+    <string name="dialog_new_mission_title">مأموریت خودکار جدید</string>
+    <string name="field_mission_title">عنوان مأموریت</string>
+    <string name="field_mission_url">آدرس شروع (اختیاری)</string>
+    <string name="field_mission_prompt">دستور دقیق برای Muse</string>
+
+    <!-- Vault Screen -->
+    <string name="vault_title">خزانه امن ورودها</string>
+    <string name="vault_security_badge">رمزنگاری سخت‌افزاری Android Keystore • رمزها فقط روی دستگاه شما می‌مانند و هرگز برای مدل AI ارسال نمی‌شوند</string>
+    <string name="vault_add_credential">افزودن حساب سایت</string>
+    <string name="vault_empty_title">هنوز حساب وبسایتی ذخیره نشده</string>
+    <string name="vault_empty_subtitle">حساب سایت‌هایی که می‌خواهی Muse با تأیید تو واردشان شود را اینجا اضافه کن، یا یک بار دستی در مرورگر لاگین کن تا کوکی نشست ذخیره بماند.</string>
+    <string name="vault_open_to_login">ورود دستی در مرورگر</string>
+    <string name="vault_clear_cookies">پاک کردن کوکی‌های مرورگر</string>
+    <string name="vault_cookies_cleared">تمام کوکی‌ها و نشست‌های مرورگر پاک شدند</string>
+    <string name="dialog_add_cred_title">افزودن حساب وبسایت</string>
+    <string name="field_site_name">نام سایت (مثلاً GitHub یا Digikala)</string>
+    <string name="field_site_domain">دامنه سایت (مثلاً github.com)</string>
+    <string name="field_login_url">آدرس صفحه ورود (اختیاری)</string>
+    <string name="field_username">نام کاربری، ایمیل یا موبایل</string>
+    <string name="field_password">رمز عبور (رمزنگاری محلی)</string>
+    <string name="action_save">ذخیره</string>
+    <string name="action_cancel">انصراف</string>
+    <string name="action_delete">حذف</string>
+    <string name="action_close">بستن</string>
+    <string name="action_copy_result">کپی نتیجه</string>
+
+    <!-- Content Descriptions -->
+    <string name="cd_muse_hero">تصویر استودیوی هوشمند Muse</string>
+    <string name="cd_security_shield">سپر رمزنگاری محلی</string>
+    <string name="cd_step_icon">وضعیت گام</string>
+    <string name="cd_delete_item">حذف مورد</string>
+</resources>

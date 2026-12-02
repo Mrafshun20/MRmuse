@@ -1,0 +1,45 @@
+name: Android CI
+
+# Builds the debug APK and runs unit tests on every push to main and on
+# pull requests. The APK is uploaded as an artifact so it can be installed
+# directly from the Actions tab without Android Studio.
+#
+# No keystore or google-services.json is needed: the debug build uses the
+# debug signing config, and the app runs with a GEMINI_API_KEY (see README)
+# when Firebase is not configured.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: "17"
+          distribution: "temurin"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Run unit tests
+        run: gradle :app:testDebugUnitTest --stacktrace
+
+      - name: Build debug APK
+        run: gradle :app:assembleDebug --stacktrace
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: muse-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error

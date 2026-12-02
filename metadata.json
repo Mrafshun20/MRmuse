@@ -1,0 +1,6 @@
+{
+  "name": "Muse",
+  "description": "Autonomous AI web browser agent that navigates websites, manages encrypted on-device logins with user approval, and executes multi-step web tasks.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
