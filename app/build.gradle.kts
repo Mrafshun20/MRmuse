@@ -4,7 +4,6 @@ plugins {
   alias(libs.plugins.android.application)
   alias(libs.plugins.kotlin.compose)
   alias(libs.plugins.google.devtools.ksp)
-  alias(libs.plugins.secrets)
   alias(libs.plugins.google.services)
 }
 
@@ -20,6 +19,15 @@ android {
     versionName = "1.1"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+    val envFile = rootProject.file(".env")
+    val envProps = java.util.Properties()
+    if (envFile.exists()) envFile.inputStream().use { envProps.load(it) }
+    val geminiKey = System.getenv("GEMINI_API_KEY")
+      ?: envProps.getProperty("GEMINI_API_KEY")
+      ?: project.findProperty("GEMINI_API_KEY")?.toString()
+      ?: ""
+    buildConfigField("String", "GEMINI_API_KEY", "\"${geminiKey.replace("\"", "").trim()}\"")
   }
 
   // Do not remove or modify these signingConfigs. They are necessary for building, installing,
@@ -70,13 +78,13 @@ android {
   }
 }
 
-// Configure the Secrets Gradle Plugin to use .env and .env.example files
-// to match the convention used in Web projects.
-secrets {
-  propertiesFileName = ".env"
-  defaultPropertiesFileName = ".env.example"
-  ignoreList.add("FIREBASE_APPCHECK_DEBUG_TOKEN")
-}
+
+// GEMINI_API_KEY is exposed as BuildConfig.GEMINI_API_KEY via the
+// buildConfigField in defaultConfig above. It is read from the
+// GEMINI_API_KEY environment variable, the .env file, or a Gradle
+// property of the same name, and defaults to "" (no key) so CI builds
+// without a key. The Secrets Gradle Plugin was removed: it generated
+// invalid Java for an empty key value.
 
 googleServices { missingGoogleServicesStrategy = MissingGoogleServicesStrategy.WARN }
 
