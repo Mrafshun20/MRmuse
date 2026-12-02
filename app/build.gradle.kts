@@ -1,4 +1,5 @@
 import com.google.gms.googleservices.GoogleServicesPlugin.MissingGoogleServicesStrategy
+import java.util.Properties
 
 plugins {
   alias(libs.plugins.android.application)
@@ -16,7 +17,7 @@ val geminiApiKey: String = run {
   if (!fromEnv.isNullOrBlank()) return@run fromEnv.trim().replace("\"", "")
   val envFile = rootProject.file(".env")
   if (envFile.exists()) {
-    val props = java.util.Properties()
+    val props = Properties()
     envFile.inputStream().use { stream -> props.load(stream) }
     val fromFile = props.getProperty("GEMINI_API_KEY")
     if (!fromFile.isNullOrBlank()) return@run fromFile.trim().replace("\"", "")
