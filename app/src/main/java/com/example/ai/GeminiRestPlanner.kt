@@ -29,9 +29,11 @@ import java.net.URL
 object GeminiRestPlanner {
 
     private const val TAG = "GeminiRestPlanner"
-    private const val MODEL_NAME = "gemini-2.5-flash"
+    // Model is shared with MuseAiPlanner (Firebase path) via its
+    // MODEL_NAME — one name for both paths. gemini-2.5-flash 404s on
+    // the REST API, so it must not come back here.
     private const val ENDPOINT =
-        "https://generativelanguage.googleapis.com/v1beta/models/$MODEL_NAME:generateContent"
+        "https://generativelanguage.googleapis.com/v1beta/models/${MuseAiPlanner.MODEL_NAME}:generateContent"
     private const val TIMEOUT_MS = 55_000L
     private const val CONNECT_TIMEOUT_MS = 15_000
 
@@ -180,7 +182,7 @@ object GeminiRestPlanner {
         return when (status) {
             400 -> "کلید هوش مصنوعی نامعتبر است یا درخواست رد شد. ${serverMessage}".trim()
             401, 403 -> "دسترسی به Gemini با این کلید رد شد (کد $status). کلید API را بررسی کنید."
-            404 -> "مدل $MODEL_NAME در دسترس نیست (کد 404)."
+            404 -> "مدل ${MuseAiPlanner.MODEL_NAME} در دسترس نیست (کد 404)."
             429 -> "سهمیه رایگان Gemini تمام شد یا درخواست‌ها زیاد است (کد 429). کمی بعد دوباره تلاش کنید."
             else -> "خطای Gemini REST (کد $status). ${serverMessage}".trim()
         }

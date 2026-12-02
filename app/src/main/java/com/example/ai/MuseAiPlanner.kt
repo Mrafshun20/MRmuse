@@ -41,7 +41,10 @@ class MuseAiPlanner(
 
     companion object {
         private const val TAG = "MuseAiPlanner"
-        private const val MODEL_NAME = "gemini-3.8-flash"
+        // Single source of truth for the model: the REST fallback in
+        // GeminiRestPlanner uses this same name, so the two paths can
+        // never drift apart again.
+        internal const val MODEL_NAME = "gemini-3.8-flash"
         private const val TIMEOUT_MS = 55_000L
     }
 
