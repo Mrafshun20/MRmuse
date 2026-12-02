@@ -4,9 +4,9 @@ name: Android CI
 # pull requests. The APK is uploaded as an artifact so it can be installed
 # directly from the Actions tab without Android Studio.
 #
-# No keystore or google-services.json is needed: the debug build uses the
-# debug signing config, and the app runs with a GEMINI_API_KEY (see README)
-# when Firebase is not configured.
+# No release keystore or google-services.json is needed: the workflow
+# creates the standard debug keystore, and the app runs with a
+# GEMINI_API_KEY (see README) when Firebase is not configured.
 
 on:
   push:
@@ -30,6 +30,12 @@ jobs:
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
+
+      # The debug signing config points at ${rootDir}/debug.keystore,
+      # which Android Studio generates locally but is not committed.
+      # Create the standard debug keystore so validateSigningDebug passes.
+      - name: Create debug keystore
+        run: keytool -genkeypair -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
 
       - name: Run unit tests
         run: gradle :app:testDebugUnitTest --stacktrace
