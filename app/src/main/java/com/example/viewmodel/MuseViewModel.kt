@@ -47,7 +47,7 @@ data class MuseUiState(
     val activeGoal: String = "",
     val phase: AgentPhase = AgentPhase.IDLE,
     val currentStep: Int = 0,
-    val maxSteps: Int = 16,
+    val maxSteps: Int = 24,
     val latestThought: String = "",
     val stepLogs: List<AgentStepLog> = emptyList(),
     val pendingLoginApproval: PendingLoginApproval? = null,
@@ -64,7 +64,7 @@ class MuseViewModel(application: Application) : AndroidViewModel(application) {
 
     companion object {
         private const val TAG = "MuseViewModel"
-        private const val MAX_STEPS = 16
+        private const val MAX_STEPS = 24
     }
 
     private val database = MuseDatabase.getInstance(application)

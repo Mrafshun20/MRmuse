@@ -652,6 +652,19 @@ private fun LiveAgentHudPill(
                     overflow = TextOverflow.Ellipsis
                 )
             }
+
+            if (step > 0 && maxSteps > 0) {
+                Spacer(modifier = Modifier.height(8.dp))
+                LinearProgressIndicator(
+                    progress = { (step.toFloat() / maxSteps).coerceIn(0f, 1f) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(3.dp)
+                        .clip(RoundedCornerShape(2.dp)),
+                    color = accentColor,
+                    trackColor = ObsidianSurfaceElevated
+                )
+            }
         }
     }
 }
