@@ -15,6 +15,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.draw.alpha
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -1073,6 +1074,40 @@ private fun MuseCommandComposer(
         color = ObsidianSurface,
         tonalElevation = 4.dp
     ) {
+        androidx.compose.foundation.layout.Column {
+        if (goalInput.isBlank() && !isRunning) {
+            val suggestions = listOf(
+                stringResource(R.string.suggestion_wikipedia),
+                stringResource(R.string.suggestion_hackernews),
+                stringResource(R.string.suggestion_price)
+            )
+            androidx.compose.foundation.lazy.LazyRow(
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(top = 10.dp)
+            ) {
+                items(suggestions.size) { index ->
+                    val text = suggestions[index]
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = ObsidianSurfaceElevated,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(50))
+                            .clickable { onGoalChange(text) }
+                            .testTag("muse_suggestion_$index")
+                    ) {
+                        Text(
+                            text = text,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MuseCyan,
+                            maxLines = 1,
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
+                        )
+                    }
+                }
+            }
+        }
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -1139,6 +1174,7 @@ private fun MuseCommandComposer(
             Box(
                 modifier = Modifier
                     .size(48.dp)
+                    .alpha(if (isRunning || goalInput.isNotBlank()) 1f else 0.45f)
                     .clip(RoundedCornerShape(15.dp))
                     .background(
                         brush = if (isRunning) {
@@ -1162,6 +1198,7 @@ private fun MuseCommandComposer(
                     modifier = Modifier.size(21.dp)
                 )
             }
+        }
         }
     }
 }

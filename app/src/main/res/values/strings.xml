@@ -21,6 +21,10 @@
     <string name="action_clear_markers">پاک‌سازی نشانگرها</string>
     <string name="action_toggle_timeline">گزارش لحظه‌ای گام‌ها</string>
 
+    <string name="suggestion_wikipedia">خلاصهٔ مقالهٔ «هوش مصنوعی» را از ویکی‌پدیا بیاور</string>
+    <string name="suggestion_hackernews">پنج خبر برتر Hacker News را بگو</string>
+    <string name="suggestion_price">قیمت گوشی سامسونگ A56 را در ترب پیدا کن</string>
+
     <!-- Status Badges -->
     <string name="status_idle">آماده فرمان</string>
     <string name="status_observing">در حال اسکن صفحه...</string>
