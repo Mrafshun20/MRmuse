@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.example.ai.AiProvider
+import com.example.security.VaultCrypto
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -21,6 +22,10 @@ private val Context.apiKeyDataStore: DataStore<Preferences> by preferencesDataSt
  * no .env file and no developer setup is needed to use the agent — and no
  * key is ever baked into the APK: keys are user-entered only, one per
  * provider, and the user can switch providers at any time.
+ *
+ * Keys are encrypted at rest with the Android Keystore (AES-256-GCM, the same
+ * [VaultCrypto] that protects website passwords). Values saved by older
+ * versions as plain text are still read and are upgraded on the next save.
  */
 class ApiKeyStore(private val context: Context) {
 
@@ -49,12 +54,13 @@ class ApiKeyStore(private val context: Context) {
 
     /** The saved key for [provider], or "" when the user has not entered one yet. */
     fun keyFlow(provider: AiProvider): Flow<String> = context.apiKeyDataStore.data
-        .map { it[keyFor(provider)].orEmpty() }
+        .map { ApiKeyCodec.decode(it[keyFor(provider)].orEmpty(), VaultCrypto::decrypt) }
 
     suspend fun currentKeyFor(provider: AiProvider): String = keyFlow(provider).first()
 
     suspend fun saveKeyFor(provider: AiProvider, key: String) {
-        context.apiKeyDataStore.edit { it[keyFor(provider)] = key.trim() }
+        val encoded = ApiKeyCodec.encode(key, VaultCrypto::encrypt)
+        context.apiKeyDataStore.edit { it[keyFor(provider)] = encoded }
     }
 
     suspend fun clearKeyFor(provider: AiProvider) {
@@ -72,5 +78,32 @@ class ApiKeyStore(private val context: Context) {
 
     suspend fun clearApiKey() {
         clearKeyFor(AiProvider.GEMINI)
+    }
+}
+
+/**
+ * Pure encode/decode of a stored API key, kept free of Android types so it is
+ * unit-testable. Encrypted values carry an [PREFIX] marker; anything without
+ * it is a legacy plain-text value.
+ */
+internal object ApiKeyCodec {
+    const val PREFIX = "enc1:"
+
+    fun encode(key: String, encrypt: (String) -> String): String {
+        val trimmed = key.trim()
+        if (trimmed.isEmpty()) return ""
+        return try {
+            val cipher = encrypt(trimmed)
+            if (cipher.isEmpty()) trimmed else PREFIX + cipher
+        } catch (e: Exception) {
+            // Keystore unavailable on this device: keep the app usable.
+            trimmed
+        }
+    }
+
+    fun decode(stored: String, decrypt: (String) -> String): String {
+        if (stored.isEmpty()) return ""
+        if (!stored.startsWith(PREFIX)) return stored
+        return decrypt(stored.removePrefix(PREFIX))
     }
 }

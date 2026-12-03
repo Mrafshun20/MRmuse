@@ -71,6 +71,9 @@ class MuseBrowserEngine {
             javaScriptEnabled = true
             domStorageEnabled = true
             databaseEnabled = true
+            // The agent only browses the web: never expose local files/content providers.
+            allowFileAccess = false
+            allowContentAccess = false
             loadWithOverviewMode = true
             useWideViewPort = true
             builtInZoomControls = true
